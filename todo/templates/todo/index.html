@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+    .container { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #aaa; }
+    input[type="text"] { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 8px 15px; border: none; border-radius: 5px; background-color: #3498db; color: white; margin-right: 5px; }
+    select { width: 100%; padding: 10px; margin-bottom: 10px; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📝 To-Do List</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <input type="text" name="task" placeholder="Enter new task..." required>
+      <button type="submit">Add Task</button>
+    </form>
+
+    <h3>Tasks</h3>
+    <select>
+      {% for task in tasks %}
+        <option>{{ task.name }}</option>
+      {% empty %}
+        <option>No tasks available.</option>
+      {% endfor %}
+    </select>
+
+    {% for task in tasks %}
+      <form action="{% url 'edit_task' task.id %}" method="POST" class="inline">
+        {% csrf_token %}
+        <input type="text" name="task" value="{{ task.name }}" required>
+        <button type="submit">Edit</button>
+      </form>
+
+      <form action="{% url 'delete_task' task.id %}" method="POST" class="inline">
+        {% csrf_token %}
+        <button type="submit" style="background:red">Delete</button>
+      </form>
+      <br><br>
+    {% endfor %}
+  </div>
+</body>
+</html>
